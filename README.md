@@ -57,13 +57,13 @@ python -m autoreels index ~/Fotos/insta --ai     # + descrição, tags e clima p
 
 **Fotos no Google Drive**: instale o [Google Drive para computador](https://www.google.com/drive/download/) e aponte para a pasta sincronizada (ex.: `"G:\Meu Drive\Fotos JPG"` no Windows ou `~/Library/CloudStorage/GoogleDrive-<conta>/Meu Drive/Fotos JPG` no Mac).
 
-**Tags prontas, sem API**: o arquivo `data/tags.json` tem descrição, tags e energia feitas pelo Claude numa conversa, com as chaves no formato de caminho dentro de `Fotos JPG`. Para usar:
+**Tags prontas, sem API**: um arquivo `tags.json` com descrição, tags, energia e rotação feitas pelo Claude numa conversa, com as chaves no formato de caminho dentro do banco (ex.: `Fotos 2026/Segundo filme/foto-3.jpg`). Para usar:
 
 ```bash
-python -m autoreels index "G:\Meu Drive\Fotos JPG" --tags data/tags.json
+python -m autoreels index "G:\Meu Drive\Fotos JPG" --tags tags.json
 ```
 
-As fotos que já têm tags nesse arquivo não passam de novo pela IA, mesmo com `--ai`.
+As fotos que já têm tags nesse arquivo não passam de novo pela IA, mesmo com `--ai`. O campo `rotate` (graus no sentido anti-horário) endireita scans que ficaram deitados no arquivo.
 
 Lê subpastas também. Formatos aceitos: `jpg`, `png`, `webp`, `heic` e `mp4`, `mov`, `m4v`. O índice fica salvo em `~/Fotos/insta/.autoreels/`, junto das fotos. Rodando de novo, só processa o que foi adicionado ou alterado.
 

@@ -27,11 +27,11 @@ def _cover(img: Image.Image, w: int, h: int) -> Image.Image:
 
 
 def ken_burns(path: Path, duration: float, fps: int, zoom: float = 0.08, zoom_in: bool = True,
-              pan: tuple[float, float] = (0.0, 0.0)):
+              pan: tuple[float, float] = (0.0, 0.0), rotate: int = 0):
     """Slow zoom (and slight pan) on a still photo."""
     from moviepy import VideoClip
 
-    big = np.asarray(_cover(load_image(path), round(W * (1 + zoom)), round(H * (1 + zoom))))
+    big = np.asarray(_cover(load_image(path, rotate), round(W * (1 + zoom)), round(H * (1 + zoom))))
     bh, bw = big.shape[:2]
 
     def frame(t):
@@ -102,7 +102,7 @@ def render(bank: Bank, shots: list[Item], cuts: list[tuple[float, float]], music
             clips.append(video_shot(p, d, fps))
         else:
             pan = tuple(rng.uniform(-0.6, 0.6, 2))
-            clips.append(ken_burns(p, d, fps, zoom_in=bool(i % 2 == 0), pan=pan))
+            clips.append(ken_burns(p, d, fps, zoom_in=bool(i % 2 == 0), pan=pan, rotate=item.rotate))
     base = concatenate_videoclips(clips, method="chain")
     total = base.duration
 

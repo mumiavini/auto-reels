@@ -42,12 +42,14 @@ class Item:
     description: str = ""
     tags: list[str] = field(default_factory=list)
     energy: float | None = None  # 0 calm .. 1 chaotic
+    rotate: int = 0  # degrees counter-clockwise to stand the photo up (sideways scans)
 
     @property
     def orientation(self) -> str:
-        if self.height > self.width * 1.1:
+        w, h = (self.height, self.width) if self.rotate % 180 else (self.width, self.height)
+        if h > w * 1.1:
             return "portrait"
-        if self.width > self.height * 1.1:
+        if w > h * 1.1:
             return "landscape"
         return "square"
 
@@ -100,6 +102,7 @@ class Bank:
             item.tags = [str(t) for t in src["tags"]][:12]
             e = src.get("energy")
             item.energy = float(e) if isinstance(e, (int, float)) else None
+            item.rotate = int(src.get("rotate", 0)) % 360
             n += 1
         return n
 
@@ -144,9 +147,11 @@ def _norm(rel: str) -> str:
 
 
 # ---------- media helpers ----------
-def load_image(path: Path) -> Image.Image:
+def load_image(path: Path, rotate: int = 0) -> Image.Image:
     img = Image.open(path)
     img = ImageOps.exif_transpose(img)  # respect phone rotation
+    if rotate % 360:
+        img = img.rotate(rotate, expand=True)  # counter-clockwise, e.g. film scanned sideways
     return img.convert("RGB")
 
 
@@ -162,7 +167,7 @@ def video_frame(path: Path, t: float | None = None) -> tuple[Image.Image, float]
 def preview(item: Item, bank: Bank, size: int = 512) -> Image.Image:
     """Small RGB preview of an image or of a video's middle frame."""
     p = bank.abspath(item)
-    img = load_image(p) if item.kind == "image" else video_frame(p)[0]
+    img = load_image(p, item.rotate) if item.kind == "image" else video_frame(p)[0]
     img.thumbnail((size, size))
     return img
 
