@@ -5,3 +5,4 @@ pillow>=10
 # optional
 anthropic>=0.40      # --ai (tagging + curation with Claude)
 pillow-heif          # iPhone .heic photos
+rawpy                # camera RAW (.nef, .cr2, .arw, .dng...)

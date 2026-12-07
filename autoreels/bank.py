@@ -26,6 +26,14 @@ try:  # iPhone photos
 except ImportError:  # pragma: no cover - optional
     IMAGE_EXT -= {".heic", ".heif"}
 
+RAW_EXT = {".nef", ".cr2", ".cr3", ".arw", ".dng", ".raf", ".orf", ".rw2"}
+try:  # camera RAW files (pip install rawpy)
+    import rawpy
+
+    IMAGE_EXT |= RAW_EXT
+except ImportError:  # pragma: no cover - optional
+    rawpy = None
+
 
 @dataclass
 class Item:
@@ -148,8 +156,11 @@ def _norm(rel: str) -> str:
 
 # ---------- media helpers ----------
 def load_image(path: Path, rotate: int = 0) -> Image.Image:
-    img = Image.open(path)
-    img = ImageOps.exif_transpose(img)  # respect phone rotation
+    if path.suffix.lower() in RAW_EXT:
+        with rawpy.imread(str(path)) as raw:  # applies the camera's own orientation
+            img = Image.fromarray(raw.postprocess(use_camera_wb=True))
+    else:
+        img = ImageOps.exif_transpose(Image.open(path))  # respect phone rotation
     if rotate % 360:
         img = img.rotate(rotate, expand=True)  # counter-clockwise, e.g. film scanned sideways
     return img.convert("RGB")

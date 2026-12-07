@@ -63,7 +63,9 @@ python -m autoreels index ~/Fotos/insta --ai     # + descrição, tags e clima p
 python -m autoreels index "G:\Meu Drive\Fotos JPG" --tags tags.json
 ```
 
-As fotos que já têm tags nesse arquivo não passam de novo pela IA, mesmo com `--ai`. O campo `rotate` (graus no sentido anti-horário) endireita scans que ficaram deitados no arquivo.
+As fotos que já têm tags nesse arquivo não passam de novo pela IA, mesmo com `--ai`.
+
+**Fotos grandes ou RAW**: o conector do Drive só baixa até 10 MB. O script [`tools/drive_leve.gs`](tools/drive_leve.gs) (Google Apps Script, roda no navegador) cria cópias de 2560 px em `Meu Drive/autoreels-leve/` só para a etiquetagem; as tags continuam apontando para os originais. Arquivos RAW (`.nef`, `.cr2`, `.arw`, `.dng`...) entram no banco com `pip install rawpy`. O campo `rotate` (graus no sentido anti-horário) endireita scans que ficaram deitados no arquivo.
 
 Lê subpastas também. Formatos aceitos: `jpg`, `png`, `webp`, `heic` e `mp4`, `mov`, `m4v`. O índice fica salvo em `~/Fotos/insta/.autoreels/`, junto das fotos. Rodando de novo, só processa o que foi adicionado ou alterado.
 
