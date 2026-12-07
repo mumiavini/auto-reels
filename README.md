@@ -129,7 +129,7 @@ autoreels/
 
 1. **Indexação**: cada foto ganha atributos de cor. Com `--ai`, o Claude recebe uma miniatura e devolve uma descrição curta, de 6 a 10 tags (assunto, luz, clima) e um nível de "energia", de calmo a caótico.
 2. **Cortes**: o `librosa` detecta as batidas a partir de `--start`. O número de batidas por corte é escolhido para cada foto durar cerca de `--shot` segundos. Músicas sem batida clara caem em cortes fixos de 1,5 s.
-3. **Seleção**: o número de cortes define quantas fotos entram. Sem IA, o script prioriza fotos cujas tags ou nome combinam com o `--vibe` e ordena por proximidade de cor. Com IA, ele pré-seleciona até 80 candidatas e manda só o catálogo em texto para o Claude montar uma sequência com começo, meio e fim.
+3. **Seleção**: o número de cortes define quantas fotos entram. Sem IA, o script prioriza fotos cujas tags ou nome combinam com o `--vibe` e ordena por proximidade de cor. Com IA, ele pré-seleciona umas 80 candidatas (ou 4× o número de cortes, se for maior) e manda só o catálogo em texto para o Claude montar uma sequência com começo, meio e fim.
 4. **Montagem**: as fotos são recortadas para cobrir 1080×1920 sem bordas pretas, com zoom e pan suaves. Os vídeos usam o trecho do meio. As legendas entram em branco com contorno preto, no terço inferior.
 
 ## Problemas comuns
