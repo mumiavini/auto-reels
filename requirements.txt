@@ -1,0 +1,7 @@
+moviepy>=2.1
+librosa>=0.10
+numpy
+pillow>=10
+# optional
+anthropic>=0.40      # --ai (tagging + curation with Claude)
+pillow-heif          # iPhone .heic photos
