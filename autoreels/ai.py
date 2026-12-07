@@ -32,6 +32,11 @@ def _client():
     return anthropic.Anthropic()
 
 
+def _text(msg) -> str:
+    """Text of a reply. Current models think first, so content[0] may be a thinking block."""
+    return "".join(b.text for b in msg.content if b.type == "text")
+
+
 def _json(text: str):
     m = re.search(r"\{.*\}", text, re.S)
     if not m:
@@ -55,7 +60,7 @@ def tag(item: Item, bank: Bank) -> None:
     img.save(buf, "JPEG", quality=85)
     msg = _client().messages.create(
         model=TAG_MODEL,
-        max_tokens=300,
+        max_tokens=2000,  # room for the model's thinking before the JSON
         messages=[{
             "role": "user",
             "content": [
@@ -66,7 +71,7 @@ def tag(item: Item, bank: Bank) -> None:
             ],
         }],
     )
-    data = _json(msg.content[0].text)
+    data = _json(_text(msg))
     item.description = str(data.get("description", "")).strip()
     item.tags = [str(t).lower().strip() for t in data.get("tags", [])][:12]
     e = data.get("energy")
@@ -98,12 +103,12 @@ def curate(candidates: list[Item], vibe: str, n: int, captions: int = 0) -> tupl
     cap_field = ', "captions": [<strings>]' if captions else ""
     msg = _client().messages.create(
         model=CURATE_MODEL,
-        max_tokens=800,
+        max_tokens=8000,  # room for the model's thinking before the JSON
         messages=[{"role": "user", "content": CURATE_PROMPT.format(
             vibe=vibe or "surprise me", n=n, catalogue="\n".join(lines),
             captions_rule=cap_rule, captions_field=cap_field)}],
     )
-    data = _json(msg.content[0].text)
+    data = _json(_text(msg))
     picked, seen = [], set()
     for i in data.get("order", []):
         if isinstance(i, int) and 0 <= i < len(candidates) and i not in seen:

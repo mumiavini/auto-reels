@@ -20,6 +20,9 @@ def cmd_index(args) -> None:
     bank = Bank(args.bank)
     new, removed = bank.scan()
     print(f"{len(bank.items)} shots in bank ({len(new)} new/changed, {removed} removed)")
+    if args.tags:
+        n = bank.import_tags(args.tags, overwrite=args.retag)
+        print(f"Imported tags for {n} shots from {args.tags}")
     if args.ai:
         todo = [it for it in bank.items.values() if args.retag or not it.tags]
         print(f"Tagging {len(todo)} shots with Claude ({ai.TAG_MODEL})...")
@@ -112,6 +115,8 @@ def main(argv: list[str] | None = None) -> None:
     pi = sub.add_parser("index", help="scan the photo bank (and optionally tag it with Claude)")
     pi.add_argument("bank", help="folder with your photos and videos")
     pi.add_argument("--ai", action="store_true", help="describe/tag each shot with Claude")
+    pi.add_argument("--tags", help="JSON file with ready-made tags keyed by path inside the bank "
+                                   "(e.g. data/tags.json, made by Claude in chat)")
     pi.add_argument("--retag", action="store_true", help="re-tag shots that already have tags")
     pi.set_defaults(func=cmd_index)
 

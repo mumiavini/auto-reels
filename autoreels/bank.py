@@ -9,6 +9,7 @@ from __future__ import annotations
 import colorsys
 import json
 import time
+import unicodedata
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
@@ -82,6 +83,26 @@ class Bank:
         for p in paths:
             self.used.setdefault(p, []).append(today)
 
+    def import_tags(self, tags_file: str | Path, overwrite: bool = False) -> int:
+        """Copy description/tags/energy from a tags file (see data/tags.json) onto indexed items.
+
+        Keys are paths relative to the bank root. Matching ignores Unicode normalisation
+        (macOS stores accents decomposed, Drive composed). Returns how many items got tags.
+        """
+        raw = json.loads(Path(tags_file).expanduser().read_text(encoding="utf-8"))
+        by_key = {_norm(k): v for k, v in raw.items() if isinstance(v, dict) and v.get("tags")}
+        n = 0
+        for rel, item in self.items.items():
+            src = by_key.get(_norm(rel))
+            if src is None or (item.tags and not overwrite):
+                continue
+            item.description = str(src.get("description", ""))
+            item.tags = [str(t) for t in src["tags"]][:12]
+            e = src.get("energy")
+            item.energy = float(e) if isinstance(e, (int, float)) else None
+            n += 1
+        return n
+
     def abspath(self, item: Item) -> Path:
         return self.root / item.path
 
@@ -116,6 +137,10 @@ class Bank:
         for k in removed:
             del self.items[k]
         return new, len(removed)
+
+
+def _norm(rel: str) -> str:
+    return unicodedata.normalize("NFC", rel).replace("\\", "/")
 
 
 # ---------- media helpers ----------
